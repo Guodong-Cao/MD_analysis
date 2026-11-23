@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "md-structural-analysis"
+version = "0.1.0"
+description = "Amber molecular-dynamics structure and trajectory analysis tools"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "MDAnalysis>=2.3",
+    "numpy>=1.20",
+    "matplotlib>=3.3",
+    "ParmEd>=4.0",
+]
+
+[project.scripts]
+md-analysis = "md_structural_analysis.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
