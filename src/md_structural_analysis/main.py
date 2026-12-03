@@ -1,4 +1,4 @@
-"""Command-line entry point for the structural-analysis package."""
+"""Command-line entry point for the MD simulation analysis package."""
 
 import argparse
 import sys
@@ -6,21 +6,23 @@ import sys
 
 COMMANDS = {
     "configure": "config",
-    "rmsd": "trajectory_analysis",
-    "hbonds": "hbond_screening",
-    "contacts": "residue_contact_probability",
-    "pca": "pca_ca_coordinates",
-    "split-topology": "split_protein_topology",
+    "rmsd": "trajectory.trajectory_analysis",
+    "hbonds": "trajectory.hbond_screening",
+    "hbond-count": "trajectory.hbond_count_per_frame",
+    "contacts": "trajectory.residue_contact_probability",
+    "pca": "trajectory.pca_ca_coordinates",
+    "beta-strand-distances": "trajectory.beta_strand_distances",
+    "beta-strands-mdtraj": "trajectory.beta_strands_mdtraj",
+    "smd-force-displacement": "smd.force_displacement_time",
+    "split-topology": "topology.split_protein_topology",
 }
 
 
 def main():
     parser = argparse.ArgumentParser(
-        prog="md-analysis",
-        description="Analyze Amber molecular-dynamics structures and trajectories.",
+        prog="md-sim-analysis",
+        description="Analyze molecular-dynamics structures and trajectories.",
     )
-    # Preserve the historical behavior of running the config prompt with no
-    # arguments, while offering each tool through one package command.
     argv = sys.argv[1:]
     if not argv:
         command, remainder = "configure", []
@@ -34,8 +36,10 @@ def main():
             parser.error("unknown command: {}".format(command))
 
     module_name = COMMANDS[command]
-    module = __import__("{}.{}".format(__package__, module_name), fromlist=["main"])
-    sys.argv = ["md-analysis {}".format(command)] + remainder
+    module = __import__(
+        "{}.{}".format(__package__, module_name), fromlist=["main"]
+    )
+    sys.argv = ["md-sim-analysis {}".format(command)] + remainder
     module.main()
 
 

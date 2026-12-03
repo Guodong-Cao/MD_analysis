@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 """Write Amber topologies for a protein complex and two protein components.
 
-The script reads ``topology`` and ``conformation`` from config.json (the keys
-written by config.py). It identifies protein chains from peptide C--N bonds.
+The script reads ``topology`` and ``conformation`` from the selected JSON
+config (the keys written by the shared config creator). It identifies protein
+chains from peptide C--N bonds.
 For more than two chains, use ``--group1 1,2`` or answer the interactive prompt;
 all unlisted chains make up group 2.
 """
@@ -13,6 +14,7 @@ import json
 from pathlib import Path
 
 import MDAnalysis as mda
+from md_structural_analysis.output_paths import output_dir as category_output_dir
 import parmed
 
 
@@ -135,7 +137,7 @@ def main():
     )
     parser.add_argument(
         "--output-dir",
-        help="Output directory (default: protein_topologies beside config.json)",
+        help="Subfolder under the project topology/ output folder",
     )
     args = parser.parse_args()
 
@@ -205,12 +207,13 @@ def main():
             )
         )
 
-    output_dir = Path(args.output_dir).expanduser() if args.output_dir else config.get(
-        "protein_output_dir", "protein_topologies"
-    )
-    output_dir = Path(output_dir)
-    if not output_dir.is_absolute():
-        output_dir = config_path.parent / output_dir
+    base_output_dir = category_output_dir("topology")
+    output_dir = Path(args.output_dir).expanduser() if args.output_dir else Path()
+    if output_dir.is_absolute():
+        output_dir = Path(output_dir.name)
+    output_dir = (base_output_dir / output_dir).resolve()
+    if not output_dir.is_relative_to(base_output_dir.resolve()):
+        parser.error("--output-dir must stay inside the project's topology/ folder")
     output_dir.mkdir(parents=True, exist_ok=True)
 
     complex_path = output_dir / "protein_complex.prmtop"

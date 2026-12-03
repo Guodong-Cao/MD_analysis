@@ -1,0 +1,7 @@
+{
+  "conformation": "/Users/caoguodong/PycharmProjects/md_data_analysis/titin_test/examples/1le1.inpcrd",
+  "topology": "/Users/caoguodong/PycharmProjects/md_data_analysis/titin_test/examples/1le1.prmtop",
+  "trajectories": [
+    "/Users/caoguodong/PycharmProjects/md_data_analysis/titin_test/examples/smd.dcd"
+  ]
+}

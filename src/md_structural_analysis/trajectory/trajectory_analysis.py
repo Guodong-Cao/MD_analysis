@@ -1,10 +1,10 @@
 #!/usr/bin/env python
-"""Calculate frame RMSD, pairwise frame RMSD, and C-alpha RMSF from config.json.
+"""Calculate frame RMSD, pairwise frame RMSD, and C-alpha RMSF from a config.
 
-Run ``python config.py`` (or ``python main.py``) first to create the config,
-then run ``python trajectory_analysis.py``. Outputs are CSV files in the
-``analysis_output`` directory beside this script, unless ``output_dir`` is
-provided in config.json.
+Create separate configs for each trajectory set, for example
+``md-sim-analysis configure --output config_eq.json`` and
+``md-sim-analysis configure --output config_smd.json``. Choose the config for
+the analysis with ``--config``; each config controls its own output directory.
 """
 
 import argparse
@@ -16,6 +16,7 @@ import MDAnalysis as mda
 import numpy as np
 from MDAnalysis.analysis import align
 from MDAnalysis.analysis.rms import rmsd
+from md_structural_analysis.output_paths import output_dir as category_output_dir
 
 
 def load_config(config_path):
@@ -57,11 +58,7 @@ def write_csv(path, header, rows):
 
 def analyze(config_path):
     config_path, topology, reference, trajectories, config = load_config(config_path)
-    output_dir_value = config.get("output_dir", "analysis_output")
-    output_dir = Path(output_dir_value).expanduser()
-    if not output_dir.is_absolute():
-        output_dir = config_path.parent / output_dir
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir = category_output_dir("trajectory")
 
     # MDAnalysis accepts multiple coordinate files as one trajectory reader.
     universe = mda.Universe(str(topology), *[str(path) for path in trajectories])

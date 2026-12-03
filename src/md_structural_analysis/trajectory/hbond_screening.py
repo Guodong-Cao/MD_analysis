@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 """Count protein residue-pair hydrogen bonds across configured DCD trajectories.
 
-Run ``python config.py`` (or ``python main.py``) to create config.json, then
-run ``python hbond_screening.py``. The output is written to
-``analysis_output/hbond_residue_pair_occurrence.csv`` by default.
+Create a config with ``md-sim-analysis configure --output config_eq.json``
+or ``config_smd.json``, then select it with ``--config``. Results go to the
+project's ``md_analysis`` folder.
 """
 
 import argparse
@@ -13,6 +13,7 @@ from pathlib import Path
 
 import MDAnalysis as mda
 from MDAnalysis.analysis.hydrogenbonds.hbond_analysis import HydrogenBondAnalysis
+from md_structural_analysis.output_paths import output_dir as category_output_dir
 
 
 def load_config(config_path):
@@ -70,10 +71,7 @@ def main():
         parser.error("--angle-cutoff must be between 0 and 180 degrees")
 
     config_path, topology, conformation, trajectories, config = load_config(args.config)
-    output_dir = Path(config.get("output_dir", "analysis_output")).expanduser()
-    if not output_dir.is_absolute():
-        output_dir = config_path.parent / output_dir
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir = category_output_dir("trajectory")
 
     # The inpcrd supplies the same reference coordinates as the companion
     # trajectory analysis; H-bond occupancy itself is evaluated on the DCDs.

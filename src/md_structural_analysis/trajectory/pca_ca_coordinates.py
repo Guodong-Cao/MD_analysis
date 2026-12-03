@@ -1,7 +1,8 @@
 #!/usr/bin/env python
 """Run coordinate PCA on protein alpha carbons and plot PC1 against PC2.
 
-Create config.json with config.py, then run ``python pca_ca_coordinates.py``.
+Create a config with ``md-sim-analysis configure --output config_eq.json``
+or ``config_smd.json``, then select it with ``--config``.
 Each trajectory frame is one sample; the x, y, z coordinates of every protein
 C-alpha atom are the features. Coordinates are used as supplied, without
 alignment. Multiple DCD files are combined in the configured order.
@@ -16,6 +17,7 @@ import MDAnalysis as mda
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import numpy as np
+from md_structural_analysis.output_paths import output_dir as category_output_dir
 
 
 def load_config(config_path):
@@ -60,10 +62,7 @@ def write_csv(path, header, rows):
 
 def analyze(config_path):
     config_path, topology, trajectories, config = load_config(config_path)
-    output_dir = Path(config.get("output_dir", "analysis_output")).expanduser()
-    if not output_dir.is_absolute():
-        output_dir = config_path.parent / output_dir
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir = category_output_dir("trajectory")
 
     universe = mda.Universe(str(topology), *[str(path) for path in trajectories])
     ca_atoms = universe.select_atoms("protein and name CA")

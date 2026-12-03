@@ -2,6 +2,7 @@
 # coding: utf-8
 
 from dataclasses import dataclass
+import argparse
 import json
 from pathlib import Path
 
@@ -14,7 +15,7 @@ TRAJECTORY_FILES = [
     # "/path/to/replica2.dcd",
 ]
 
-CONFIG_OUTPUT = Path.cwd() / "config.json"
+DEFAULT_CONFIG_NAME = "config.json"
 
 
 @dataclass(frozen=True)
@@ -24,8 +25,8 @@ class Config:
     trajectories: tuple
 
 
-def save_config(config, output_path=CONFIG_OUTPUT):
-    """Write the validated input paths to a JSON config file."""
+def save_config(config, output_path=DEFAULT_CONFIG_NAME):
+    """Write topology, conformation, and trajectory paths to JSON."""
     output_path = Path(output_path).expanduser().resolve()
     data = {
         "conformation": str(config.conformation),
@@ -146,8 +147,21 @@ def get_config():
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description=(
+            "Create a JSON config for one MD trajectory set. Create separate "
+            "configs for equilibrium and SMD trajectories."
+        )
+    )
+    parser.add_argument(
+        "--output",
+        default=DEFAULT_CONFIG_NAME,
+        help="Config filename (default: config.json; e.g. config_eq.json)",
+    )
+    args = parser.parse_args()
+
     config = get_config()
-    output_path = save_config(config)
+    output_path = save_config(config, args.output)
 
     print("\nLoaded configuration:")
     print("  Conformation :", config.conformation)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 """Calculate protein residue-pair contact probabilities from configured DCDs.
 
-Run ``python residue_contact_probability.py`` after creating config.json with
-config.py. Multiple DCD files are analyzed as one concatenated trajectory.
+Create a config with ``md-sim-analysis configure --output config_eq.json``
+or ``config_smd.json``, then select it with ``--config``. Multiple DCD files
+are analyzed as one concatenated trajectory.
 Only the final probability matrix is written; per-frame distances are held in
 temporary memory and discarded after each frame.
 """
@@ -15,6 +16,7 @@ from pathlib import Path
 import MDAnalysis as mda
 import numpy as np
 from MDAnalysis.lib.distances import capped_distance
+from md_structural_analysis.output_paths import output_dir as category_output_dir
 
 
 def load_config(config_path):
@@ -68,10 +70,7 @@ def valid_box(dimensions):
 
 def analyze(config_path, cutoff):
     config_path, topology, conformation, trajectories, config = load_config(config_path)
-    output_dir = Path(config.get("output_dir", "analysis_output")).expanduser()
-    if not output_dir.is_absolute():
-        output_dir = config_path.parent / output_dir
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir = category_output_dir("trajectory")
 
     universe = mda.Universe(str(topology), *[str(path) for path in trajectories])
     # This analysis concerns protein residue contacts, so waters and other
